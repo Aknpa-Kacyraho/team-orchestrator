@@ -1,0 +1,14 @@
+{
+  "_comment": "CI fixture",
+  "updatedAt": "2026-01-01",
+  "architect": {
+    "sessionId": null,
+    "note": "fixture"
+  },
+  "demo": {
+    "agent": "team/demo",
+    "sessionId": "ses_fixture",
+    "createdAt": "2026-01-01",
+    "lastTask": "fixture"
+  }
+}
