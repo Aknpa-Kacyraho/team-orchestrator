@@ -1,12 +1,11 @@
 ---
-description: 恢复团队状态并汇报
+description: 团队状态检查（只读，不唤醒下属）
 ---
 
-使用 skill 工具加载 `team-orchestrator`，然后按当前项目 `docs/team/PROTOCOL.md` 执行恢复：
+使用 skill 工具加载 `team-orchestrator`，然后按当前项目 `docs/team/PROTOCOL.md` 执行默认状态检查：
 
-1. 读 `BOARD.md`、`sessions.json`、`ARCHITECT.md`（如有）和各角色 `STATUS.md`，列出未完成任务。
-2. 按 `sessions.json` 逐个续接下属；失败标 `SESSION-LOST`，用对应 agent 新建会话并写回 sessionID。
-3. 更新 `BOARD.md` 的“总设计师恢复”记录。
-4. 汇报：谁在线/失联、未完成任务、建议下一步。
+1. 读 `BOARD.md`、各角色 `STATUS.md` 固定头、`sessions.json`、`ARCHITECT.md` / `HANDOFF.md`（如有）。
+2. 用 skill 提供的 `scripts/team-check.mjs` 检查当前项目（`--json` 可选），只报告，不自动修复。
+3. 汇报：活跃任务、阻塞、状态冲突、在线风险、需要用户决策的事项。
 
-恢复期间不改业务代码、不跑测试、不 commit。当前项目没有 `docs/team/` 时先询问，不要擅自初始化。
+本命令不 ping 下属、不改文件、不跑测试、不 commit。只有用户明确要求完整恢复时，才使用 `/team-recover`。

@@ -2,29 +2,24 @@
 
 > 适用于：OpenCode 关闭、重启、换窗口、会话被压缩、sessionID 失效。
 
-## 一句话恢复
+## 先选命令
 
-在**总设计师会话**（或新建一个普通会话）输入：
+| 命令 | 用途 | 是否 ping |
+|---|---|---|
+| `/team` | 日常状态检查：读权威状态、跑检查器、汇报 | 否 |
+| `/team-check` | 提交/收工前的轻量结构检查 | 否 |
+| `/team-recover` | 完整恢复：续接、确认失联、写回 sessionID | 是（只读） |
 
-```text
-/team
-```
-
-不要在长期下属的子会话里输入——它们没有调度权限。
-
-如果 `/team` 不可用，直接说：
-
-```text
-加载 team-orchestrator skill，按 docs/team/PROTOCOL.md 恢复团队状态。
-```
+大多数情况下先用 `/team`。只有需要继续执行中的任务，或父会话上下文丢失时，才用 `/team-recover`。
 
 ## 恢复后会发生什么
 
-1. 总设计师读 `BOARD.md` → 知道有哪些未完成任务。
+1. 总设计师读 `BOARD.md` 活跃区 → 知道有哪些任务。
 2. 读 `sessions.json` → 拿到下属 sessionID。
-3. 逐个续接，让下属读自己的 `STATUS.md` 回一句。
-4. 续接失败的标 `SESSION-LOST`，用对应 agent 新建会话。
-5. 更新 `sessions.json` 和 `BOARD.md`，向你汇报。
+3. 读各 `STATUS.md` 固定头 → 知道最近汇报。
+4. 跑 `team-check.mjs` → 发现结构/状态冲突。
+5. `/team-recover` 才 ping `DOING` / `BLOCKED` / 必要 `REVIEW` 的 owner；失败先标 `UNRESPONSIVE`，二次确认才重建。
+6. 只有失联/替换/冲突/人工修复写 `RECOVERY.log.md`。
 
 ## 三种情况
 
@@ -38,24 +33,25 @@
 
 ### C. 下属 sessionID 失效
 
-会话被删、数据库重置、换机器时会发生。总设计师会发现续接失败，然后用同一个 agent 新建会话，让它先读三件套，并把新 sessionID 写回 `sessions.json`。
+`/team-recover` 会发现续接失败，先二次确认；仍失败才用同一个 agent 新建会话，让它先读三件套，并把新 sessionID 写回 `sessions.json`，同时在 `RECOVERY.log.md` 记一行。
 
 ## 什么会丢
 
 - **正在跑的任务会被中断**。重启后让下属先读 `STATUS.md` 对账，不要假设它记得中断前的最后一步。
-- **未写回文件的结论会丢**。这就是「收工三写」存在的原因。
+- **未写回文件的结论会丢**。这就是收工必写报告的原因。
 - **会话内的临时授权会清空**。长期权限应写在 agent 配置里。
 
 ## 不要做
 
 - 不要删除 `docs/team/`；删了等于把团队记忆清零。
 - 不要手动改 `sessions.json` 里的 sessionID，除非你确认那是新会话的 ID。
-- 不要用数据库重置来恢复团队——团队和数据库无关。
 - 不要把 `docs/team/` 当成普通文档随手重构；它是有状态的协作数据。
+- 不要为了“整齐”把 DONE 任务留在活跃板。
 
 ## 验证恢复成功
 
-- 每个下属都能回「在线，当前任务 X」。
-- `BOARD.md` 的未完成任务与你知道的一致。
+- `team-check.mjs` 无 ERROR。
+- 每个活跃任务的 Owner 都能对上。
+- 各 `STATUS.md` 的当前任务与 BOARD 一致。
 - `sessions.json` 的 sessionID 与当前会话对得上。
-- 没有任务卡在 `DOING` 但没有 owner。
+- 没有任务卡在 `DOING` 但没有 Owner。

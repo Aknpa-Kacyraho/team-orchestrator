@@ -14,7 +14,5 @@ jobs:
           node-version: 20
       - name: Syntax check
         run: node --check scripts/team-check.mjs
-      - name: Validate fixture
-        run: node scripts/team-check.mjs tests/fixture
-      - name: JSON output
-        run: node scripts/team-check.mjs tests/fixture --json
+      - name: Fixture checks
+        run: node tests/run.mjs
