@@ -27,7 +27,7 @@
 2. 读 `sessions.json`（谁在哪）
 3. 读各 `STATUS.md` 固定头（最近汇报）
 4. 需要恢复细节时，再读 `HANDOFF.md` / 对应 `MEMORY.md`
-5. 跑 `node scripts/team-check.mjs <项目根目录>`
+5. 跑 team-check 脚本（`<skill目录>/scripts/team-check.mjs <项目根目录>`）
 
 ## 派活纪律
 

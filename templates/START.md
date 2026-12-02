@@ -17,7 +17,7 @@
 1. 总设计师读 `BOARD.md` 活跃区 → 知道有哪些任务。
 2. 读 `sessions.json` → 拿到下属 sessionID。
 3. 读各 `STATUS.md` 固定头 → 知道最近汇报。
-4. 跑 `team-check.mjs` → 发现结构/状态冲突。
+4. 跑 team-check 脚本 → 发现结构/状态冲突。
 5. `/team-recover` 才 ping `DOING` / `BLOCKED` / 必要 `REVIEW` 的 owner；失败先标 `UNRESPONSIVE`，二次确认才重建。
 6. 只有失联/替换/冲突/人工修复写 `RECOVERY.log.md`。
 

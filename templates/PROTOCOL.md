@@ -144,7 +144,7 @@ based_on_status: DOING | REVIEW | BLOCKED
 ### `/team` — 状态检查（默认）
 
 1. 读 `BOARD.md`、各角色 `STATUS.md` 固定头、`sessions.json`、`ARCHITECT.md` / `HANDOFF.md`（如有）。
-2. 运行 `node scripts/team-check.mjs <项目根目录>`。
+2. 运行 `<skill目录>/scripts/team-check.mjs <项目根目录>`。
 3. 汇报：活跃任务、阻塞、在线风险、需要用户决策的事项。
 4. **不 ping、不改文件、不跑测试、不 commit。**
 
