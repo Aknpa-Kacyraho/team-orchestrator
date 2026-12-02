@@ -56,6 +56,8 @@ cp -r <skill>/templates/* docs/team/
 # 替换 <...> 占位符，建立 roles/<role>/CHARTER|MEMORY|STATUS.md
 ```
 
+已有项目可以继续使用 `<role>/` 布局；检查器同时识别 `<role>/` 与 `roles/<role>/`。
+
 详细步骤见 `SKILL.md` 的「新项目初始化」。
 
 ## 目录结构

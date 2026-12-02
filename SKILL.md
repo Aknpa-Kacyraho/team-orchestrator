@@ -20,7 +20,7 @@ license: MIT
 
 ## 何时使用
 
-- 项目已有 `docs/team/`：`PROTOCOL.md`、`BOARD.md`、`sessions.json`、`ARCHITECT.md`、`roles/<role>/CHARTER|MEMORY|STATUS.md`
+- 项目已有 `docs/team/`：`PROTOCOL.md`、`BOARD.md`、`sessions.json`、`ARCHITECT.md`、`<role>/` 或 `roles/<role>/` 下的 `CHARTER|MEMORY|STATUS.md`
 - 用户要检查团队状态、恢复团队、派活、验收、加人、处理下属失联
 - 用户输入 `/team`、`/team-check`、`/team-recover`
 
