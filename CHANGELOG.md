@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1 — 2026-12-02
+
+- 检查器误报治理：BLOCKED 任务的未完成依赖降为 INFO；STATUS 指向 TODO/DONE 降为 INFO。
+- 新增角色双布局检测（`roles/<role>/` 与 `<role>/` 同时存在 → ERROR）。
+- 新增 HANDOFF 最小字段检查（更新时间/当前目标/下一步）。
+- `/team` 固定说明只读、未唤醒下属；`/team-check` 明确不保证 STATUS 一致性。
+- SKILL 精简，详细格式/规则/迁移步骤移入 `references/OPERATIONS.md`。
+- 测试补充：INFO、Owner 不匹配、双布局、HANDOFF 字段。
+
 ## 2.0.0 — 2026-12-02
 
 - 确立单一任务真相：`BOARD.md` 只放活跃任务，DONE/CANCELLED 归档到 `archive/YYYY-MM.md`。

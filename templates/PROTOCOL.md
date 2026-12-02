@@ -145,12 +145,14 @@ based_on_status: DOING | REVIEW | BLOCKED
 
 1. 读 `BOARD.md`、各角色 `STATUS.md` 固定头、`sessions.json`、`ARCHITECT.md` / `HANDOFF.md`（如有）。
 2. 运行 `<skill目录>/scripts/team-check.mjs <项目根目录>`。
-3. 汇报：活跃任务、阻塞、在线风险、需要用户决策的事项。
+3. 汇报：活跃任务、阻塞、状态冲突、在线风险、需要用户决策的事项；末尾固定说明“本次为只读检查，未唤醒或联系任何下属；需要续接用 `/team-recover`”。
 4. **不 ping、不改文件、不跑测试、不 commit。**
+
+检查器输出 `ERROR` / `WARNING` / `INFO`；`INFO` 是合法阻塞链，不要求清零。`--strict` 只让 WARNING 失败。
 
 ### `/team-check` — 轻量检查
 
-只读 `BOARD.md`、`archive/`、`sessions.json`，跑结构检查；不读 STATUS，不 ping。
+只读 `BOARD.md`、`archive/`、`sessions.json`，跑结构检查；不读 STATUS、不 ping、不负责会话恢复，也不保证 STATUS 与 BOARD 一致。
 
 ### `/team-recover` — 完整恢复
 

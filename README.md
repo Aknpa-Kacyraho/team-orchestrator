@@ -65,6 +65,7 @@ cp -r <skill>/templates/* docs/team/
 ```text
 team-orchestrator/
 ├── SKILL.md                 # 给 agent 的指令
+├── references/OPERATIONS.md # 详细格式、检查器规则、迁移步骤
 ├── commands/
 │   ├── team.md              # /team
 │   ├── team-check.md        # /team-check
@@ -102,8 +103,11 @@ node scripts/team-check.mjs /path/to/project --now 2026-12-02
 - 任务状态枚举、重复 ID、DOING/REVIEW/BLOCKED 的 Owner/证据/解除条件
 - 依赖不存在、循环、依赖已取消
 - STATUS 固定头、更新时间、当前任务与 BOARD 的 Owner/状态一致性
-- sessions v2（兼容旧格式）、角色目录、重复 sessionId
+- sessions v2（兼容旧格式）、角色目录、重复 sessionId、角色双布局
+- HANDOFF 最小字段（更新时间/当前目标/下一步）
 - BOARD/STATUS/MEMORY 体积、MEMORY 行数与单行长度
+
+输出分为 `ERROR` / `WARNING` / `INFO`；`INFO` 表示合法但值得知道的状态（例如 BLOCKED 任务的依赖尚未完成），不要求清零。
 
 退出码：`0` 通过，`1` 有 ERROR；`--strict` 时 WARNING 也算失败。脚本永远不修改文件。
 

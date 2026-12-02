@@ -278,6 +278,17 @@ for (const [role, entry] of sessionRoles) {
 
 // ---------- 角色目录 ----------
 const rolesRoot = join(teamDir, "roles");
+for (const role of sessionRoles.keys()) {
+  const modern = join(rolesRoot, role);
+  const legacy = join(teamDir, role);
+  if (stat(modern)?.isDirectory() && stat(legacy)?.isDirectory()) {
+    addError(
+      "E_ROLE_DUAL_LAYOUT",
+      `${role}: roles/${role}/ 与 ${role}/ 同时存在；只保留一个布局`,
+      rel(legacy),
+    );
+  }
+}
 const roleDirs = new Map();
 if (existsSync(rolesRoot) && stat(rolesRoot)?.isDirectory()) {
   for (const name of readdirSync(rolesRoot)) {
@@ -453,7 +464,12 @@ for (const task of [...taskMap.values()].filter((t) => t.kind === "active")) {
     if (dep.status === "CANCELLED") {
       addError("E_DEP_CANCELLED", `${task.id}: 依赖 ${id} 已取消，必须人工解除依赖`, rel(task.source), task.line);
     } else if (dep.status !== "DONE" && dep.status !== "CANCELLED") {
-      addWarning("W_DEP_OPEN", `${task.id}: 依赖 ${id} 尚未完成（${dep.status}）`, rel(task.source), task.line);
+      const message = `${task.id}: 依赖 ${id} 尚未完成（${dep.status}）`;
+      if (task.status === "BLOCKED") {
+        infos.push({ code: "I_DEP_OPEN", message, file: rel(task.source), line: task.line });
+      } else {
+        addWarning("W_DEP_OPEN", message, rel(task.source), task.line);
+      }
     }
   }
 }
@@ -568,9 +584,9 @@ for (const [role, dir] of roleDirs) {
         if (task.status === "CANCELLED") {
           addError("E_STATUS_CANCELLED", `${role}/STATUS.md 当前任务 ${currentId} 已取消`, rel(statusPath));
         } else if (task.status === "TODO") {
-          addWarning("W_STATUS_TODO", `${role}/STATUS.md 当前任务 ${currentId} 仍是 TODO`, rel(statusPath));
+          infos.push({ code: "I_STATUS_TODO", message: `${role}/STATUS.md 当前任务 ${currentId} 仍是 TODO`, file: rel(statusPath) });
         } else if (task.status === "DONE") {
-          addWarning("W_STATUS_DONE", `${role}/STATUS.md 当前任务 ${currentId} 已完成，更新 STATUS`, rel(statusPath));
+          infos.push({ code: "I_STATUS_DONE", message: `${role}/STATUS.md 当前任务 ${currentId} 已完成，更新 STATUS`, file: rel(statusPath) });
         }
         if (doing && doing.id !== currentId) {
           addWarning("W_STATUS_DRIFT", `${role}/STATUS.md 当前任务是 ${currentId}，但 BOARD 中该角色有 DOING 任务 ${doing.id}`, rel(statusPath));
@@ -580,6 +596,28 @@ for (const [role, dir] of roleDirs) {
     const longOp = status.get("执行中的长操作") ?? "";
     if (!isEmpty(longOp) && !/^(无|没有|none)$/i.test(longOp)) {
       addWarning("W_STATUS_LONGOP", `${role}/STATUS.md 报告有执行中的长操作，恢复前确认: ${longOp}`, rel(statusPath));
+    }
+  }
+}
+
+// ---------- HANDOFF ----------
+const handoffPath = join(teamDir, "HANDOFF.md");
+const handoffText = readText(handoffPath);
+if (handoffText === null) {
+  infos.push({ code: "I_HANDOFF_MISSING", message: "没有 HANDOFF.md（可选；父会话压缩时建议有）", file: rel(handoffPath) });
+} else {
+  const handoff = parseStatus(handoffText, handoffPath);
+  if (!handoff) {
+    addWarning("W_HANDOFF_FORMAT", "HANDOFF.md 缺少固定头（- 更新时间: ...）", rel(handoffPath));
+  } else {
+    for (const field of ["当前目标", "下一步"]) {
+      if (!handoff.get(field)) {
+        addWarning("W_HANDOFF_FIELDS", `HANDOFF.md 缺少字段「${field}」`, rel(handoffPath));
+      }
+    }
+    const updated = handoff.get("更新时间") ?? "";
+    if (!DATE_RE.test(updated.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? "")) {
+      addWarning("W_HANDOFF_DATE", "HANDOFF.md 更新时间不是 YYYY-MM-DD", rel(handoffPath));
     }
   }
 }
