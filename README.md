@@ -1,20 +1,20 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Team Orchestrator
 
 A generic **1+N multi-agent team** skill for [OpenCode](https://opencode.ai): one architect session plus long-lived subagent sessions, coordinating through files instead of chat memory.
 
-一个给 OpenCode 用的通用「总设计师 + 长期下属」协作 skill：支持状态检查、派活、验收、文件记忆、会话失联后的恢复。项目只保留自己的协议差异。
+## Why
 
-## 为什么
+- Sessions get compacted, closed, or deleted; files do not.
+- Long-lived subagents need stable boundaries instead of having their role re-explained every time.
+- The recovery flow turns "who is online, where the task is, what comes next" into checkable file state.
+- Task state has a single authority; STATUS is only a report, so they no longer drift apart.
+- The checker turns mechanically verifiable rules (state, Owner, evidence, dependencies, capacity) into errors/warnings.
 
-- 会话会被压缩、关闭或删除，文件不会。
-- 长期下属需要稳定边界，而不是每次重新解释角色。
-- 恢复流程把「谁在线、任务在哪、下一步是什么」变成可检查的文件状态。
-- 任务状态有唯一权威，STATUS 只是汇报，不再互相漂移。
-- 检查器把能机械验证的规则（状态、Owner、证据、依赖、容量）变成错误/警告。
+## Install
 
-## 安装
-
-把仓库放到 OpenCode 的全局 skills 目录，并安装三个命令：
+Place the repository in OpenCode's global skills directory and install three commands:
 
 ```powershell
 # Windows
@@ -30,47 +30,47 @@ mkdir -p ~/.config/opencode/commands
 cp ~/.config/opencode/skills/team-orchestrator/commands/team*.md ~/.config/opencode/commands/
 ```
 
-已有安装目录时：
+If an installation directory already exists:
 
 ```bash
 cd ~/.config/opencode/skills/team-orchestrator && git pull
 ```
 
-也可以只放到项目级 `.opencode/skills/team-orchestrator/`；此时命令需要单独复制到 `.opencode/commands/`。
+You can also install it only at the project level under `.opencode/skills/team-orchestrator/`; in that case the commands need to be copied separately to `.opencode/commands/`.
 
-## 使用
+## Usage
 
 ```text
-/team           # 日常状态检查：读权威状态 + 跑检查器，不 ping
-/team-check     # 轻量结构检查：只读 BOARD/archive/sessions
-/team-recover   # 完整恢复：只 ping 进行中/阻塞/必要 REVIEW 的下属
+/team           # Daily status check: read authoritative state + run checker, no pinging
+/team-check     # Lightweight structural check: reads only BOARD/archive/sessions
+/team-recover   # Full recovery: ping only subagents that are in progress / blocked / need REVIEW
 ```
 
-大多数情况下用 `/team`。只有需要继续执行中的任务，或父会话上下文丢失时，才用 `/team-recover`。
+In most cases use `/team`. Use `/team-recover` only when you need to continue in-progress tasks or when the parent session's context has been lost.
 
-首次使用前，项目需要 `docs/team/`。从模板初始化：
+Before first use, the project needs `docs/team/`. Initialize it from the templates:
 
 ```bash
 mkdir -p docs/team
 cp -r <skill>/templates/* docs/team/
-# 替换 <...> 占位符，建立 roles/<role>/CHARTER|MEMORY|STATUS.md
+# Replace <...> placeholders and create roles/<role>/CHARTER|MEMORY|STATUS.md
 ```
 
-已有项目可以继续使用 `<role>/` 布局；检查器同时识别 `<role>/` 与 `roles/<role>/`。
+Existing projects can keep using the `<role>/` layout; the checker recognizes both `<role>/` and `roles/<role>/`.
 
-详细步骤见 `SKILL.md` 的「新项目初始化」。
+For detailed steps, see "New Project Initialization" in `SKILL.md`.
 
-## 目录结构
+## Directory Structure
 
 ```text
 team-orchestrator/
-├── SKILL.md                 # 给 agent 的指令
-├── references/OPERATIONS.md # 详细格式、检查器规则、迁移步骤
+├── SKILL.md                 # Instructions for the agent
+├── references/OPERATIONS.md # Detailed formats, checker rules, migration steps
 ├── commands/
 │   ├── team.md              # /team
 │   ├── team-check.md        # /team-check
 │   └── team-recover.md      # /team-recover
-├── templates/               # 复制到项目 docs/team/
+├── templates/               # Copy into the project's docs/team/
 │   ├── PROTOCOL.md
 │   ├── ARCHITECT.md
 │   ├── CHARTER.md
@@ -82,12 +82,12 @@ team-orchestrator/
 │   ├── START.md
 │   ├── archive/YYYY-MM.md
 │   └── sessions.json
-├── scripts/team-check.mjs   # 只读结构/一致性检查
-├── tests/fixture/           # CI 用的最小项目
-└── .github/workflows/       # node --check + fixture 检查
+├── scripts/team-check.mjs   # Read-only structural/consistency checker
+├── tests/fixture/           # Minimal project for CI
+└── .github/workflows/       # node --check + fixture check
 ```
 
-## 检查脚本
+## Checker Script
 
 ```bash
 node scripts/team-check.mjs /path/to/project
@@ -96,39 +96,39 @@ node scripts/team-check.mjs /path/to/project --strict
 node scripts/team-check.mjs /path/to/project --now 2026-12-02
 ```
 
-检查：
+Checks:
 
-- `PROTOCOL.md`、`BOARD.md`、`sessions.json` 是否存在
-- BOARD 活跃任务表（固定 7 列）与 `archive/YYYY-MM.md`（固定 6 列）
-- 任务状态枚举、重复 ID、DOING/REVIEW/BLOCKED 的 Owner/证据/解除条件
-- 依赖不存在、循环、依赖已取消
-- STATUS 固定头、更新时间、当前任务与 BOARD 的 Owner/状态一致性
-- sessions v2（兼容旧格式）、角色目录、重复 sessionId、角色双布局
-- HANDOFF 最小字段（更新时间/当前目标/下一步）
-- BOARD/STATUS/MEMORY 体积、MEMORY 行数与单行长度
+- Whether `PROTOCOL.md`, `BOARD.md`, `sessions.json` exist
+- The BOARD active task table (fixed 7 columns) and `archive/YYYY-MM.md` (fixed 6 columns)
+- Task state enum, duplicate IDs, Owner/evidence/release conditions for DOING/REVIEW/BLOCKED
+- Dependencies that do not exist, dependency cycles, dependencies that are already cancelled
+- STATUS fixed header, update time, consistency of current task and Owner/state with BOARD
+- sessions v2 (compatible with the old format), role directories, duplicate sessionId, dual role layouts
+- HANDOFF minimal fields (update time / current goal / next step)
+- BOARD/STATUS/MEMORY size, MEMORY line count and single-line length
 
-输出分为 `ERROR` / `WARNING` / `INFO`；`INFO` 表示合法但值得知道的状态（例如 BLOCKED 任务的依赖尚未完成），不要求清零。
+Output is split into `ERROR` / `WARNING` / `INFO`; `INFO` marks valid but noteworthy states (for example, the dependency of a BLOCKED task is not yet complete) and does not need to be cleared.
 
-退出码：`0` 通过，`1` 有 ERROR；`--strict` 时 WARNING 也算失败。脚本永远不修改文件。
+Exit codes: `0` passes, `1` means there is an ERROR; with `--strict`, WARNING also counts as failure. The script never modifies files.
 
-## 从旧版迁移
+## Migrating from the Old Version
 
-旧版只有 `BOARD.md`（批次表 + 已完成表）和自由格式 `STATUS.md`。迁移时：
+The old version only had `BOARD.md` (batch table + completed table) and a free-form `STATUS.md`. To migrate:
 
-1. 备份 `docs/team` 到 `docs/team/migration/<日期>/`，记录 SHA。
-2. 把 DONE/CANCELLED 移到 `archive/YYYY-MM.md`；活跃任务保留在 BOARD 的 `## 活跃任务` 表。
-3. 旧 STATUS 内容移到 `STATUS.archive.md`，新 STATUS 写固定头。
-4. sessions 转 v2；`lastTask` 人工核对后丢弃。
-5. 生成 ID 对账表，确保每个旧 ID 在「活跃板 + 归档」中只出现一次。
-6. 跑 `team-check --strict`，再跑一次 `/team` 和 `/team-recover` 验收。
+1. Back up `docs/team` to `docs/team/migration/<date>/` and record the SHA.
+2. Move DONE/CANCELLED to `archive/YYYY-MM.md`; keep active tasks in the BOARD `## 活跃任务` table.
+3. Move the old STATUS content to `STATUS.archive.md`, and write the new STATUS with the fixed header.
+4. Convert sessions to v2; manually verify `lastTask` and then discard it.
+5. Generate an ID reconciliation table to ensure each old ID appears only once across "active board + archive".
+6. Run `team-check --strict`, then run `/team` and `/team-recover` once more for acceptance.
 
-## 设计边界
+## Design Boundaries
 
-**通用**：权威边界、协议、记忆纪律、恢复流程、加人规则、模板与检查脚本。
+**Generic**: authority boundaries, protocol, memory discipline, recovery flow, rules for adding people, templates, and the checker script.
 
-**项目特定**：目录所有权、红线、验收命令、产品/设计规范、权限与 git/部署流程。
+**Project-specific**: directory ownership, red lines, acceptance commands, product/design specifications, permissions, and git/deployment workflow.
 
-项目 `docs/team/PROTOCOL.md` 与本 skill 冲突时，以项目协议为准。
+If a project's `docs/team/PROTOCOL.md` conflicts with this skill, the project protocol takes precedence.
 
 ## License
 
